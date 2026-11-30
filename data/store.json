@@ -1,0 +1,404 @@
+{
+  "content": {
+    "brandName": "Doña Emiliana",
+    "announcementLeft": "YERBA BUENA · TUCUMÁN",
+    "announcementRight": "Envíos en el día y retiro por mostrador",
+    "heroEyebrow": "DE NUESTRA MESA, A LA TUYA",
+    "heroTitleLine1": "Buenas carnes,",
+    "heroTitleLine2": "para todos",
+    "heroTitleAccent": "los días.",
+    "heroDescription": "El asado del domingo. La comida de hoy. Ese encuentro que empieza en la cocina.",
+    "heroCta": "Elegí tus cortes",
+    "heroCaption": "El sabor de elegir bien.",
+    "heroPhotoLabel": "DOÑA EMILIANA",
+    "heroPhotoQuote": "Hay costumbres que se comparten.",
+    "servicePillars": [
+      {
+        "title": "Elegí a tu manera",
+        "subtitle": "Por corte o por lo que vas a cocinar"
+      },
+      {
+        "title": "Tu compra, más simple",
+        "subtitle": "Retiro en local o envío a domicilio"
+      },
+      {
+        "title": "El cuidado, primero",
+        "subtitle": "Cortes seleccionados y preparados en el día"
+      }
+    ],
+    "catalogEyebrow": "EL MOSTRADOR, DONDE ESTÉS",
+    "catalogTitle": "¿Qué llevamos hoy?",
+    "catalogSubtitle": "Cortes, preparados y clásicos de parrilla. Para cada día y cada encuentro.",
+    "catalogNote": "El peso final y el importe exacto se confirman al preparar tu pedido en mostrador.",
+    "inspirationEyebrow": "PRIMERO EL PLAN. DESPUÉS, EL CORTE.",
+    "inspirationTitle": "Siempre hay una buena excusa.",
+    "occasions": [
+      {
+        "id": "parrilla",
+        "eyebrow": "DOMINGOS QUE SE ALARGAN",
+        "title": "Prendé el fuego.",
+        "cta": "Elegí para la parrilla",
+        "image": "/images/asado.jpg",
+        "targetCategory": "Todos",
+        "targetOccasion": "Parrilla"
+      },
+      {
+        "id": "plancha",
+        "eyebrow": "RICO, SIMPLE, TODOS LOS DÍAS",
+        "title": "Hoy cocinás vos.",
+        "cta": "Elegí para la plancha",
+        "image": "/images/cerdo.jpg",
+        "targetCategory": "Todos",
+        "targetOccasion": "Plancha"
+      },
+      {
+        "id": "combos",
+        "eyebrow": "MÁS TIEMPO PARA COMPARTIR",
+        "title": "La semana, resuelta.",
+        "cta": "Conocé nuestros combos",
+        "image": "/images/combos.jpg",
+        "targetCategory": "Combos",
+        "targetOccasion": ""
+      }
+    ],
+    "clubEyebrow": "CLUB DOÑA EMILIANA",
+    "clubTitle": "En nuestra mesa, hay un lugar",
+    "clubTitleAccent": "para vos.",
+    "clubDescription": "Elegirnos merece algo especial. Un club para compartir buenos sabores, descubrir beneficios y sentirte cada vez más en casa.",
+    "clubDisclaimer": "Conocé la propuesta y probá tu tarjeta de socio. Beneficios exclusivos en cortes seleccionados.",
+    "storyEyebrow": "NUESTRA ESENCIA",
+    "storyTitle": "La confianza también se sirve",
+    "storyTitleAccent": "a la mesa.",
+    "storyParagraph1": "Somos una familia tucumana apasionada por el asado, las recetas y los momentos compartidos alrededor de una buena comida.",
+    "storyParagraph2": "La experiencia de Luciano como chef en Londres y las ganas de Dante, dueño de Doña Emiliana, de invertir en Tucumán se encuentran en una propuesta: productos de primera calidad y una atención cercana.",
+    "storySignoff": "Cercanía. Cuidado. Buen comer.",
+    "howEyebrow": "ASÍ ES TU COMPRA",
+    "howTitle": "Vos elegís. Nosotros nos ocupamos.",
+    "faqEyebrow": "TE ACOMPAÑAMOS",
+    "faqTitle": "Antes de elegir.",
+    "faqs": [
+      {
+        "question": "¿Cómo funciona la compra por peso?",
+        "answer": "Elegís una cantidad aproximada por kilo o por pack. En mostrador preparamos el corte a tu gusto y te confirmamos el peso real y el importe exacto antes de cobrar."
+      },
+      {
+        "question": "¿Puedo pedir grosor especial o corte para milanesas?",
+        "answer": "Sí. Al confirmar tu pedido podés dejarnos una nota con el grosor o preparación que preferís y nuestros carniceros lo arman en el momento."
+      },
+      {
+        "question": "¿Cuáles son las zonas de envío?",
+        "answer": "Realizamos envíos en Yerba Buena y alrededores en Tucumán, o podés retirar sin cargo por nuestro mostrador coordinando el horario."
+      },
+      {
+        "question": "¿Cómo me sumo a Club Doña Emiliana?",
+        "answer": "Podés generar tu tarjeta desde la sección Club Doña Emiliana para acceder a promociones en combos, degustaciones y sorpresas de cumpleaños."
+      }
+    ],
+    "footerTagline": "Buenas carnes, para todos los días.",
+    "footerLocationTitle": "Yerba Buena, Tucumán.",
+    "footerLocationText": "Atención personalizada en mostrador y envíos refrigerados a domicilio.",
+    "whatsappNumber": "5493810000000"
+  },
+  "products": [
+    {
+      "id": "bife",
+      "name": "Bife de chorizo",
+      "category": "Vacunos",
+      "price": 18000,
+      "image": "/images/bife.jpg",
+      "tag": "Para darse un gusto",
+      "description": "Un clásico tierno y jugoso para la plancha o parrilla.",
+      "uses": [
+        "Parrilla",
+        "Plancha"
+      ],
+      "detail": "Un corte protagonista para una comida especial. Elegí el peso aproximado y contanos el grosor que preferís al confirmar tu pedido.",
+      "tip": "Una ensalada fresca o papas al horno con romero son una gran compañía.",
+      "defaultWeight": 0.5,
+      "unit": "kg",
+      "inStock": true,
+      "featured": true
+    },
+    {
+      "id": "asado",
+      "name": "Asado de tira",
+      "category": "Vacunos",
+      "price": 14500,
+      "image": "/images/asado.jpg",
+      "tag": "El ritual del domingo",
+      "description": "La excusa perfecta para prender el fuego.",
+      "uses": [
+        "Parrilla"
+      ],
+      "detail": "Un infaltable de la parrilla argentina. Seleccionamos tiras con el punto justo de grasa para lograr ternura y sabor a las brasas.",
+      "tip": "Sumalo a tu próxima mesa de domingo, con chimichurri y ensalada criolla.",
+      "defaultWeight": 1,
+      "unit": "kg",
+      "inStock": true,
+      "featured": true
+    },
+    {
+      "id": "pollo",
+      "name": "Pechuga de pollo",
+      "category": "Aves",
+      "price": 9500,
+      "image": "/images/pollo.jpg",
+      "tag": "Para todos los días",
+      "description": "Supremas limpias, una base para mil ideas.",
+      "uses": [
+        "Plancha",
+        "Horno"
+      ],
+      "detail": "Opción versátil y fresca para organizar tus comidas: salteados, platos al horno o filetes a la plancha.",
+      "tip": "Limón, tomillo y vegetales de estación para acompañarla.",
+      "defaultWeight": 1,
+      "unit": "kg",
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "cerdo",
+      "name": "Costeletas de cerdo",
+      "category": "Cerdo",
+      "price": 11200,
+      "image": "/images/cerdo.jpg",
+      "tag": "Algo distinto",
+      "description": "Sabor tierno para salir de la rutina.",
+      "uses": [
+        "Plancha",
+        "Parrilla"
+      ],
+      "detail": "Cortadas en el grosor ideal para mantener la jugosidad tanto a la plancha como a la parrilla.",
+      "tip": "Combinan muy bien con puré de manzana o batatas asadas.",
+      "defaultWeight": 0.5,
+      "unit": "kg",
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "combo-semana",
+      "name": "Combo de la semana",
+      "category": "Combos",
+      "price": 37000,
+      "image": "/images/combos.jpg",
+      "tag": "Organizá tus comidas",
+      "description": "3 kg · bife de chorizo, pollo y cerdo.",
+      "uses": [
+        "Combos"
+      ],
+      "detail": "1 kg de bife de chorizo, 1 kg de pechuga de pollo y 1 kg de costeletas de cerdo. Pensado para resolver las comidas de toda la semana.",
+      "tip": "Tres proteínas listas para fraccionar y disfrutar en distintos días.",
+      "defaultWeight": 1,
+      "unit": "combo",
+      "combo": true,
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "combo-parrilla",
+      "name": "Combo para compartir",
+      "category": "Combos",
+      "price": 43500,
+      "image": "/images/asado.jpg",
+      "tag": "Nos juntamos",
+      "description": "3 kg · 2 kg de asado y 1 kg de bife de chorizo.",
+      "uses": [
+        "Combos",
+        "Parrilla"
+      ],
+      "detail": "2 kg de asado de tira y 1 kg de bife de chorizo seleccionados para prender el fuego y compartir.",
+      "tip": "Ideal para 4 a 6 comensales acompañado de chorizos y ensaladas.",
+      "defaultWeight": 1,
+      "unit": "combo",
+      "combo": true,
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "mila-carne",
+      "name": "Milanesas de carne",
+      "category": "Preparados",
+      "price": 13500,
+      "image": "/images/milanesas.jpg",
+      "tag": "El clásico de casa",
+      "description": "Rebozadas en el día, listas para cocinar.",
+      "uses": [
+        "Horno",
+        "Plancha"
+      ],
+      "detail": "Milanesas de carne vacuna seleccionada, tiernizadas y rebozadas artesanalmente con perejil y ajo suave.",
+      "tip": "Con puré cremoso, ensalada o papas al horno.",
+      "defaultWeight": 1,
+      "unit": "kg",
+      "inStock": true,
+      "featured": true
+    },
+    {
+      "id": "mila-pollo",
+      "name": "Milanesas de pollo",
+      "category": "Preparados",
+      "price": 10500,
+      "image": "/images/milanesas.jpg",
+      "tag": "La semana, más simple",
+      "description": "De suprema fresca, para resolver el menú.",
+      "uses": [
+        "Horno",
+        "Plancha"
+      ],
+      "detail": "Milanesas de pechuga de pollo rebozadas, parejas y tiernas para hacer al horno o sartén.",
+      "tip": "Unas verduras asadas y limón completan el plato.",
+      "defaultWeight": 1,
+      "unit": "kg",
+      "inStock": true,
+      "featured": true
+    },
+    {
+      "id": "mila-cerdo",
+      "name": "Milanesas de cerdo",
+      "category": "Preparados",
+      "price": 11500,
+      "image": "/images/milanesas.jpg",
+      "tag": "Algo distinto",
+      "description": "Otra manera de disfrutar el cerdo.",
+      "uses": [
+        "Horno",
+        "Plancha"
+      ],
+      "detail": "Milanesas de carre/nalga de cerdo rebozadas en el día, súper tiernas.",
+      "tip": "Probá acompañarlas con puré de batatas o ensalada verde.",
+      "defaultWeight": 1,
+      "unit": "kg",
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "mila-peceto",
+      "name": "Milanesas de peceto",
+      "category": "Preparados",
+      "price": 16500,
+      "image": "/images/milanesas.jpg",
+      "tag": "Un corte especial",
+      "description": "Magras y parejas, el clásico premium.",
+      "uses": [
+        "Horno",
+        "Plancha"
+      ],
+      "detail": "Elaboradas con peceto vacuno limpio, cortadas finas y rebozadas artesanalmente.",
+      "tip": "Ideales a la napolitana o con ensalada de tomate y limón.",
+      "defaultWeight": 0.5,
+      "unit": "kg",
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "hamburguesas",
+      "name": "Hamburguesas · pack de 12",
+      "category": "Preparados",
+      "price": 18000,
+      "image": "/images/hamburguesas.jpg",
+      "tag": "Una mesa para compartir",
+      "description": "12 medallones artesanales de carne vacuna.",
+      "uses": [
+        "Plancha",
+        "Parrilla"
+      ],
+      "detail": "Pack de 12 hamburguesas caseras de puro roast beef y tapa de asado, con el punto justo de grasa.",
+      "tip": "Armá una mesa con panes brioche, queso cheddar y tus aderezos favoritos.",
+      "defaultWeight": 1,
+      "unit": "pack",
+      "inStock": true,
+      "featured": true
+    },
+    {
+      "id": "chorizo",
+      "name": "Chorizo",
+      "category": "Embutidos y achuras",
+      "price": 9500,
+      "image": "/images/chorizo.jpg",
+      "tag": "Para abrir la parrilla",
+      "description": "Puro cerdo y vaca, el comienzo de un buen encuentro.",
+      "uses": [
+        "Parrilla"
+      ],
+      "detail": "Chorizo criollo de elaboración cuidada, especiado suave y textura jugosa.",
+      "tip": "Una propuesta clásica: pan crocante y chimichurri casero.",
+      "defaultWeight": 0.5,
+      "unit": "kg",
+      "inStock": true,
+      "featured": true
+    },
+    {
+      "id": "chorizo-bombon",
+      "name": "Chorizo bombón",
+      "category": "Embutidos y achuras",
+      "price": 10500,
+      "image": "/images/chorizo.jpg",
+      "tag": "Para compartir",
+      "description": "Formato pequeño ideal para la picada.",
+      "uses": [
+        "Parrilla"
+      ],
+      "detail": "Chorizos en tamaño chico, ideales para picar antes del corte principal.",
+      "tip": "Pensados para una entrada compartida a la tabla.",
+      "defaultWeight": 0.5,
+      "unit": "kg",
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "morcilla-atada",
+      "name": "Morcilla atada",
+      "category": "Embutidos y achuras",
+      "price": 7500,
+      "image": "/images/chorizo.jpg",
+      "tag": "Un clásico del asado",
+      "description": "Para sumar variedad a la parrilla.",
+      "uses": [
+        "Parrilla"
+      ],
+      "detail": "Morcilla tradicional en piezas atadas, suave y lista para dorar a fuego lento.",
+      "tip": "Acompañala con pan tostado y unas gotas de limón.",
+      "defaultWeight": 0.5,
+      "unit": "kg",
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "mollejas",
+      "name": "Mollejas",
+      "category": "Embutidos y achuras",
+      "price": 24000,
+      "image": "/images/asado.jpg",
+      "tag": "El gusto del asador",
+      "description": "Limpias y seleccionadas para una ocasión especial.",
+      "uses": [
+        "Parrilla"
+      ],
+      "detail": "Mollejas de corazón seleccionadas, listas para dorar hasta quedar crocantes por fuera y cremosas por dentro.",
+      "tip": "El limón fresco es su acompañamiento indiscutido.",
+      "defaultWeight": 0.5,
+      "unit": "kg",
+      "inStock": true,
+      "featured": false
+    },
+    {
+      "id": "chinchulines",
+      "name": "Chinchulines",
+      "category": "Embutidos y achuras",
+      "price": 6500,
+      "image": "/images/asado.jpg",
+      "tag": "Tradición de parrilla",
+      "description": "Para quienes disfrutan cada parte del asado.",
+      "uses": [
+        "Parrilla"
+      ],
+      "detail": "Chinchulines frescos y limpios, listos para trenzar o llevar directo a la brasa.",
+      "tip": "Fuego medio-alto y limón al retirar de la parrilla.",
+      "defaultWeight": 0.5,
+      "unit": "kg",
+      "inStock": true,
+      "featured": false
+    }
+  ],
+  "orders": []
+}

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --color-ink: #171715;
+  --color-cream: #F6F1E8;
+  --color-gold: #D1B17C;
+  --color-muted: #686358;
+  --color-line: #DDD5C8;
+}
+
+html {
+  scroll-padding-top: 96px;
+}
+
+.font-editorial {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+/* Hide scrollbars on horizontal filter strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
