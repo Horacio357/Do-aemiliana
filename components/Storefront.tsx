@@ -4,6 +4,7 @@ import {
   AnimatePresence,
   motion,
   useScroll,
+  useSpring,
   useTransform,
 } from "framer-motion";
 import {
@@ -26,8 +27,10 @@ import {
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Product, SiteContent } from "@/lib/types";
+import { AsadoCalculator } from "./AsadoCalculator";
 import { CartDrawer, CartItem } from "./CartDrawer";
 import { ClubCard3D } from "./ClubCard3D";
+import { KineticMarquee } from "./KineticMarquee";
 import { ParallaxShowcase } from "./ParallaxShowcase";
 
 interface StorefrontProps {
@@ -80,6 +83,15 @@ export function Storefront({ content, products }: StorefrontProps) {
   const [toast, setToast] = useState<string | null>(null);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [prepThickness, setPrepThickness] = useState("Tradicional");
+  const [prepPackaging, setPrepPackaging] = useState("Papel carnicero");
+
+  const { scrollYProgress: pageScroll } = useScroll();
+  const scrollBarScaleX = useSpring(pageScroll, {
+    stiffness: 200,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   const heroRef = useRef<HTMLElement>(null);
   const storyRef = useRef<HTMLElement>(null);
@@ -148,7 +160,7 @@ export function Storefront({ content, products }: StorefrontProps) {
     return `${weightFmt(n)} ${unit}${unit !== "kg" && n !== 1 ? "s" : ""}`;
   };
 
-  const addToCart = (product: Product, qty: number) => {
+  const addToCart = (product: Product, qty: number, prepNote?: string) => {
     if (!product.inStock) {
       showToast("Este corte está temporalmente sin stock.");
       return;
@@ -158,16 +170,46 @@ export function Storefront({ content, products }: StorefrontProps) {
       if (existing) {
         return prev.map((i) =>
           i.id === product.id
-            ? { ...i, qty: Math.min(20, Math.round((i.qty + qty) * 100) / 100) }
+            ? {
+                ...i,
+                qty: Math.min(20, Math.round((i.qty + qty) * 100) / 100),
+                prepNote: prepNote || i.prepNote,
+              }
             : i
         );
       }
-      return [...prev, { id: product.id, qty }];
+      return [...prev, { id: product.id, qty, prepNote }];
     });
     setJustAddedId(product.id);
     setTimeout(() => setJustAddedId(null), 1100);
     showToast(`${product.name} agregado a tu pedido`);
   };
+
+  const handleAddCombo = (items: Array<{ product: Product; qty: number }>) => {
+    setCart((prev) => {
+      const next = [...prev];
+      items.forEach(({ product, qty }) => {
+        const idx = next.findIndex((i) => i.id === product.id);
+        if (idx >= 0) {
+          next[idx] = {
+            ...next[idx],
+            qty: Math.min(20, Math.round((next[idx].qty + qty) * 100) / 100),
+          };
+        } else {
+          next.push({ id: product.id, qty });
+        }
+      });
+      return next;
+    });
+    showToast("¡Asado armado y agregado a tu pedido!");
+  };
+
+  const cartTotal = useMemo(() => {
+    return cart.reduce((sum, item) => {
+      const p = products.find((prod) => prod.id === item.id);
+      return sum + (p ? p.price * item.qty : 0);
+    }, 0);
+  }, [cart, products]);
 
   const handleChangeCartQty = (id: string, delta: number) => {
     const product = products.find((p) => p.id === id);
@@ -212,7 +254,12 @@ export function Storefront({ content, products }: StorefrontProps) {
   const totalItemsInCart = cart.length;
 
   return (
-    <div className="min-h-screen bg-[#F6F1E8] text-[#171715]">
+    <div className="min-h-screen bg-[#F6F1E8] pb-20 text-[#171715] md:pb-0">
+      {/* Top Scroll Progress Bar */}
+      <motion.div
+        style={mounted ? { scaleX: scrollBarScaleX, transformOrigin: "0%" } : { scaleX: 0 }}
+        className="fixed left-0 right-0 top-0 z-50 h-[3px] bg-[#D1B17C]"
+      />
       {/* Announcement Bar */}
       <div className="flex items-center justify-between bg-[#e9dfcf] px-5 py-2 text-[11px] tracking-[0.15em] md:px-14">
         <span className="font-medium">{content.announcementLeft}</span>
@@ -484,6 +531,9 @@ export function Storefront({ content, products }: StorefrontProps) {
         </div>
       </section>
 
+      {/* Scroll-Reactive Kinetic Marquee */}
+      <KineticMarquee />
+
       {/* Catalog Section */}
       <section
         id="catalogo"
@@ -603,14 +653,15 @@ export function Storefront({ content, products }: StorefrontProps) {
                   >
                     <button
                       onClick={() => setDetailProduct(p)}
-                      className="relative w-full overflow-hidden bg-[#171715] p-2 text-left shadow-[0_14px_32px_rgba(23,23,21,0.22)] transition duration-500 group-hover:shadow-[0_20px_40px_rgba(23,23,21,0.34)]"
+                      className="relative w-full touch-manipulation overflow-hidden bg-[#171715] p-2 text-left shadow-[0_14px_32px_rgba(23,23,21,0.22)] transition duration-500 group-hover:shadow-[0_20px_40px_rgba(23,23,21,0.34)]"
                     >
-                      {/* Blurred ambient glow behind image inside the black frame */}
+                      {/* Blurred ambient glow behind image inside the black frame (desktop GPU) */}
                       <img
                         src={p.image}
                         alt=""
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-md"
+                        loading="lazy"
+                        className="pointer-events-none absolute inset-0 hidden h-full w-full scale-110 object-cover opacity-45 blur-md md:block"
                       />
                       <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#D1B17C]/20 bg-[#171715]">
                         <img
@@ -622,7 +673,7 @@ export function Storefront({ content, products }: StorefrontProps) {
                           }`}
                         />
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171715]/55 via-transparent to-[#171715]/15" />
-                        <span className="absolute left-3 top-3 border border-[#D1B17C]/35 bg-[#171715]/70 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F6F1E8] backdrop-blur-md">
+                        <span className="absolute left-3 top-3 border border-[#D1B17C]/35 bg-[#171715]/80 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F6F1E8] md:backdrop-blur-md">
                           {p.inStock ? p.tag : "Sin stock"}
                         </span>
                       </div>
@@ -714,6 +765,9 @@ export function Storefront({ content, products }: StorefrontProps) {
           {content.catalogNote}
         </p>
       </section>
+
+      {/* Interactive Asado Calculator */}
+      <AsadoCalculator products={products} onAddCombo={handleAddCombo} />
 
       {/* Scroll-Connected Parallax Showcase */}
       <ParallaxShowcase
@@ -1155,17 +1209,73 @@ export function Storefront({ content, products }: StorefrontProps) {
                   {detailProduct.detail}
                 </p>
 
-                <p className="my-5 text-2xl font-medium">
+                <p className="my-4 text-2xl font-medium">
                   {money(detailProduct.price)}{" "}
                   <span className="text-xs font-normal text-[#686358]">
                     / {getUnit(detailProduct)}
                   </span>
                 </p>
 
+                {/* Preparation Chips */}
+                {getUnit(detailProduct) === "kg" && (
+                  <div className="mb-5 space-y-3 border-t border-[#DDD5C8] pt-4">
+                    <div>
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#686358]">
+                        Grosor del corte
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {["Fino", "Tradicional", "Grueso"].map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => setPrepThickness(opt)}
+                            className={`border px-3 py-1 text-xs transition ${
+                              prepThickness === opt
+                                ? "border-[#171715] bg-[#171715] text-[#F6F1E8]"
+                                : "border-[#c9c0b2] bg-white/70"
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#686358]">
+                        Envasado
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {["Papel carnicero", "Al vacío"].map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => setPrepPackaging(opt)}
+                            className={`border px-3 py-1 text-xs transition ${
+                              prepPackaging === opt
+                                ? "border-[#171715] bg-[#171715] text-[#F6F1E8]"
+                                : "border-[#c9c0b2] bg-white/70"
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <button
                   disabled={!detailProduct.inStock}
                   onClick={() => {
-                    addToCart(detailProduct, getSelectedWeight(detailProduct));
+                    const note =
+                      getUnit(detailProduct) === "kg"
+                        ? `${prepThickness} · ${prepPackaging}`
+                        : undefined;
+                    addToCart(
+                      detailProduct,
+                      getSelectedWeight(detailProduct),
+                      note
+                    );
                     setDetailProduct(null);
                   }}
                   className="w-full bg-[#171715] py-3.5 text-sm font-medium text-[#F6F1E8] transition hover:bg-[#3c372e] disabled:bg-[#c9c0b2]"
@@ -1259,6 +1369,39 @@ export function Storefront({ content, products }: StorefrontProps) {
         onScrollToCatalog={scrollToCatalog}
       />
 
+      {/* Sticky Mobile Checkout Bar */}
+      <AnimatePresence>
+        {totalItemsInCart > 0 && !cartOpen && (
+          <motion.div
+            initial={{ y: 90, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 90, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            className="fixed bottom-3 left-3 right-3 z-40 md:hidden"
+          >
+            <button
+              onClick={() => setCartOpen(true)}
+              className="flex w-full items-center justify-between border border-[#D1B17C]/60 bg-[#171715] px-5 py-3.5 text-[#F6F1E8] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+            >
+              <div className="flex items-center gap-3">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D1B17C] text-xs font-bold text-[#171715]">
+                  {totalItemsInCart}
+                </span>
+                <div className="text-left">
+                  <p className="text-[11px] uppercase tracking-wider text-[#D1B17C]">
+                    Mi pedido
+                  </p>
+                  <p className="text-sm font-semibold">{money(cartTotal)}</p>
+                </div>
+              </div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#D1B17C]">
+                Ver pedido →
+              </span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Toast */}
       <AnimatePresence>
         {toast && (
@@ -1266,7 +1409,7 @@ export function Storefront({ content, products }: StorefrontProps) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 border border-[#D1B17C] bg-[#171715] px-5 py-3 text-sm text-[#F6F1E8] shadow-xl"
+            className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 border border-[#D1B17C] bg-[#171715] px-5 py-3 text-sm text-[#F6F1E8] shadow-xl md:bottom-6"
           >
             {toast}
           </motion.div>

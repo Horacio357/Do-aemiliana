@@ -113,6 +113,8 @@ export const DEFAULT_STORE: StoreData = {
     footerLocationText:
       "Atención personalizada en mostrador y envíos refrigerados a domicilio.",
     whatsappNumber: "5493810000000",
+    storeLat: -26.8167,
+    storeLng: -65.3167,
   },
   products: [
     {

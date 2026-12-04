@@ -1,7 +1,7 @@
 "use client";
 
 import { useMotionValue, useSpring, useTransform, motion } from "framer-motion";
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 interface ClubCard3DProps {
   memberName: string;
@@ -9,8 +9,13 @@ interface ClubCard3DProps {
 }
 
 export function ClubCard3D({ memberName, logoUrl }: ClubCard3DProps) {
+  const [mounted, setMounted] = useState(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+
+  useEffect(() => {
+    queueMicrotask(() => setMounted(true));
+  }, []);
 
   const mouseXSpring = useSpring(x, { stiffness: 180, damping: 20 });
   const mouseYSpring = useSpring(y, { stiffness: 180, damping: 20 });
@@ -40,7 +45,7 @@ export function ClubCard3D({ memberName, logoUrl }: ClubCard3DProps) {
       onMouseLeave={handleMouseLeave}
     >
       <motion.div
-        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        style={mounted ? { rotateX, rotateY, transformStyle: "preserve-3d" } : undefined}
         initial={{ rotate: -2 }}
         whileHover={{ rotate: 0, scale: 1.02 }}
         transition={{ type: "spring", stiffness: 220, damping: 20 }}

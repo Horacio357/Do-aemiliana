@@ -10,9 +10,13 @@ interface ParallaxShowcaseProps {
 export function ParallaxShowcase({ onSelectCategory }: ParallaxShowcaseProps) {
   const containerRef = useRef<HTMLElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    queueMicrotask(() => setMounted(true));
+    queueMicrotask(() => {
+      setMounted(true);
+      setIsMobile(window.matchMedia("(max-width: 767px)").matches);
+    });
   }, []);
 
   const { scrollYProgress } = useScroll({
@@ -21,13 +25,13 @@ export function ParallaxShowcase({ onSelectCategory }: ParallaxShowcaseProps) {
   });
 
   // Contrasting scroll-driven transforms for connected parallax depth
-  const yLeft = useTransform(scrollYProgress, [0, 1], [50, -60]);
+  const yLeft = useTransform(scrollYProgress, [0, 1], [40, -50]);
   const xLeft = useTransform(scrollYProgress, [0, 1], [-12, 10]);
 
-  const yCenter = useTransform(scrollYProgress, [0, 1], [-30, 45]);
-  const scaleCenter = useTransform(scrollYProgress, [0, 0.5, 1], [0.96, 1.03, 0.98]);
+  const yCenter = useTransform(scrollYProgress, [0, 1], [-25, 35]);
+  const scaleCenter = useTransform(scrollYProgress, [0, 0.5, 1], [0.97, 1.03, 0.98]);
 
-  const yRight = useTransform(scrollYProgress, [0, 1], [70, -75]);
+  const yRight = useTransform(scrollYProgress, [0, 1], [55, -60]);
   const xRight = useTransform(scrollYProgress, [0, 1], [12, -10]);
 
   const lineProgress = useTransform(scrollYProgress, [0.1, 0.85], [0, 1]);
@@ -35,10 +39,10 @@ export function ParallaxShowcase({ onSelectCategory }: ParallaxShowcaseProps) {
   return (
     <section
       ref={containerRef}
-      className="relative overflow-hidden border-y border-[#DDD5C8] bg-[#171715] py-16 text-[#F6F1E8] md:py-20 lg:py-28"
+      className="relative overflow-hidden border-y border-[#DDD5C8] bg-[#171715] py-14 text-[#F6F1E8] md:py-20 lg:py-28"
     >
-      {/* Subtle ambient background glow */}
-      <div className="pointer-events-none absolute inset-0 opacity-30">
+      {/* Subtle ambient background glow (hidden on mobile for 60fps scroll) */}
+      <div className="pointer-events-none absolute inset-0 hidden opacity-30 md:block">
         <div className="absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-[#8b704c]/30 blur-[110px]" />
         <div className="absolute -right-24 bottom-1/4 h-80 w-80 rounded-full bg-[#D1B17C]/20 blur-[110px]" />
       </div>
@@ -69,23 +73,24 @@ export function ParallaxShowcase({ onSelectCategory }: ParallaxShowcaseProps) {
             />
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 items-center gap-10 md:grid-cols-3 md:gap-6 lg:gap-10">
+          <div className="relative z-10 grid grid-cols-1 items-center gap-8 md:grid-cols-3 md:gap-6 lg:gap-10">
             {/* Card 1 - Left */}
             <motion.button
               type="button"
-              style={mounted ? { y: yLeft, x: xLeft } : undefined}
+              style={mounted ? (isMobile ? { y: yLeft } : { y: yLeft, x: xLeft }) : undefined}
               onClick={() => onSelectCategory("Vacunos")}
-              className="group relative text-left"
+              className="group relative touch-manipulation text-left will-change-transform"
             >
               <div className="relative overflow-hidden border border-[#3a362e] bg-[#0f0f0d] p-2.5 shadow-[0_25px_50px_rgba(0,0,0,0.55)]">
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <img
                     src="/images/asado.jpg"
                     alt="Asado de tira a las brasas"
+                    loading="lazy"
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171715]/80 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 border border-[#D1B17C]/40 bg-[#171715]/70 px-3 py-1 text-[10px] tracking-[0.2em] text-[#F6F1E8] backdrop-blur-md">
+                  <span className="absolute bottom-3 left-3 border border-[#D1B17C]/40 bg-[#171715]/80 px-3 py-1 text-[10px] tracking-[0.2em] text-[#F6F1E8] md:backdrop-blur-md">
                     01 · PARRILLA
                   </span>
                 </div>
@@ -98,19 +103,20 @@ export function ParallaxShowcase({ onSelectCategory }: ParallaxShowcaseProps) {
             {/* Card 2 - Center */}
             <motion.button
               type="button"
-              style={mounted ? { y: yCenter, scale: scaleCenter } : undefined}
+              style={mounted ? (isMobile ? { y: yCenter } : { y: yCenter, scale: scaleCenter }) : undefined}
               onClick={() => onSelectCategory("Vacunos")}
-              className="group relative text-left"
+              className="group relative touch-manipulation text-left will-change-transform"
             >
               <div className="relative overflow-hidden border border-[#D1B17C]/40 bg-[#0f0f0d] p-2.5 shadow-[0_30px_60px_rgba(0,0,0,0.65)]">
                 <div className="relative aspect-[4/3] overflow-hidden">
                   <img
                     src="/images/bife.jpg"
                     alt="Bife de chorizo seleccionado"
+                    loading="lazy"
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#171715]/80 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 border border-[#D1B17C]/40 bg-[#171715]/70 px-3 py-1 text-[10px] tracking-[0.2em] text-[#F6F1E8] backdrop-blur-md">
+                  <span className="absolute bottom-3 left-3 border border-[#D1B17C]/40 bg-[#171715]/80 px-3 py-1 text-[10px] tracking-[0.2em] text-[#F6F1E8] md:backdrop-blur-md">
                     02 · SELECCIÓN
                   </span>
                 </div>
@@ -123,9 +129,9 @@ export function ParallaxShowcase({ onSelectCategory }: ParallaxShowcaseProps) {
             {/* Card 3 - Right */}
             <motion.button
               type="button"
-              style={mounted ? { y: yRight, x: xRight } : undefined}
+              style={mounted ? (isMobile ? { y: yRight } : { y: yRight, x: xRight }) : undefined}
               onClick={() => onSelectCategory("Embutidos y achuras")}
-              className="group relative text-left"
+              className="group relative touch-manipulation text-left will-change-transform"
             >
               <div className="relative overflow-hidden border border-[#3a362e] bg-[#0f0f0d] p-2.5 shadow-[0_25px_50px_rgba(0,0,0,0.55)]">
                 <div className="relative aspect-[4/3] overflow-hidden">

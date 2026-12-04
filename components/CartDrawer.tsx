@@ -1,13 +1,23 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Plus, Minus, Trash2, CheckCircle2, MessageCircle } from "lucide-react";
+import {
+  X,
+  Plus,
+  Minus,
+  Trash2,
+  CheckCircle2,
+  MessageCircle,
+  MapPin,
+} from "lucide-react";
+import Link from "next/link";
 import React, { useState } from "react";
 import { Order, Product } from "@/lib/types";
 
 export interface CartItem {
   id: string;
   qty: number;
+  prepNote?: string;
 }
 
 interface CartDrawerProps {
@@ -48,6 +58,7 @@ export function CartDrawer({
   const [customerPhone, setCustomerPhone] = useState("");
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
+  const [destCoords, setDestCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
   const [error, setError] = useState("");
@@ -91,6 +102,8 @@ export function CartDrawer({
           deliveryMode,
           address,
           notes,
+          destLat: destCoords?.lat,
+          destLng: destCoords?.lng,
           items: cart,
         }),
       });
@@ -109,6 +122,9 @@ export function CartDrawer({
   };
 
   const buildWhatsappUrl = (order: Order) => {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "";
+    const trackingUrl = origin ? `${origin}/pedido/${order.id}` : "";
     const lines = [
       `Hola *Doña Emiliana*! Hice este pedido (${order.id}):`,
       ...order.items.map(
@@ -123,6 +139,7 @@ export function CartDrawer({
       }`,
       order.notes ? `*Notas:* ${order.notes}` : "",
       `*Nombre:* ${order.customerName}`,
+      trackingUrl ? `*Seguimiento en vivo:* ${trackingUrl}` : "",
     ]
       .filter(Boolean)
       .join("\n");
@@ -174,7 +191,7 @@ export function CartDrawer({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-7 py-6">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-7 py-6">
               {completedOrder ? (
                 <motion.div
                   initial={{ opacity: 0, y: 16 }}
@@ -213,6 +230,14 @@ export function CartDrawer({
                   </div>
 
                   <div className="space-y-3">
+                    <Link
+                      href={`/pedido/${completedOrder.id}`}
+                      onClick={handleClose}
+                      className="flex w-full items-center justify-center gap-2 bg-[#8b704c] px-6 py-4 text-sm font-medium text-[#F6F1E8] transition hover:bg-[#6f5c3e]"
+                    >
+                      <MapPin className="h-4 w-4" />
+                      Seguir mi pedido en vivo
+                    </Link>
                     <a
                       href={buildWhatsappUrl(completedOrder)}
                       target="_blank"
@@ -252,7 +277,7 @@ export function CartDrawer({
                 <form onSubmit={handleSubmitOrder} className="space-y-6">
                   <div className="divide-y divide-[#DDD5C8]">
                     <AnimatePresence initial={false}>
-                      {detailedItems.map(({ product, qty, unit }) => (
+                      {detailedItems.map(({ product, qty, unit, prepNote }) => (
                         <motion.div
                           key={product.id}
                           layout
@@ -283,6 +308,11 @@ export function CartDrawer({
                             <p className="mt-0.5 text-xs text-[#686358]">
                               {money(product.price)} / {unit}
                             </p>
+                            {prepNote && (
+                              <p className="mt-1 inline-block bg-[#eae2d4] px-2 py-0.5 text-[11px] font-medium text-[#6f5c3e]">
+                                {prepNote}
+                              </p>
+                            )}
                             <div className="mt-3 flex items-center justify-between">
                               <div className="flex items-center border border-[#c9c0b2]">
                                 <button
@@ -371,13 +401,33 @@ export function CartDrawer({
                       className="w-full border border-[#c9c0b2] bg-[#fffdfa] px-3.5 py-2.5 text-sm outline-none focus:border-[#171715]"
                     />
                     {deliveryMode === "envio" && (
-                      <input
-                        type="text"
-                        placeholder="Dirección de entrega (Yerba Buena / alrededores) *"
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        className="w-full border border-[#c9c0b2] bg-[#fffdfa] px-3.5 py-2.5 text-sm outline-none focus:border-[#171715]"
-                      />
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          placeholder="Dirección de entrega (Yerba Buena / alrededores) *"
+                          value={address}
+                          onChange={(e) => setAddress(e.target.value)}
+                          className="w-full border border-[#c9c0b2] bg-[#fffdfa] px-3.5 py-2.5 text-sm outline-none focus:border-[#171715]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!("geolocation" in navigator)) return;
+                            navigator.geolocation.getCurrentPosition((pos) => {
+                              setDestCoords({
+                                lat: pos.coords.latitude,
+                                lng: pos.coords.longitude,
+                              });
+                            });
+                          }}
+                          className="flex items-center gap-1.5 text-xs text-[#8b704c] hover:underline"
+                        >
+                          <MapPin className="h-3.5 w-3.5" />
+                          {destCoords
+                            ? "Ubicación GPS guardada para calcular ETA ✓"
+                            : "Compartir mi ubicación GPS (para tiempo de llegada)"}
+                        </button>
+                      </div>
                     )}
                     <textarea
                       rows={2}

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getStoreData, saveStoreData } from "@/lib/storeServer";
@@ -19,6 +20,8 @@ export async function POST(request: Request) {
       deliveryMode?: "retiro" | "envio";
       address?: string;
       notes?: string;
+      destLat?: number;
+      destLng?: number;
       items?: Array<{ id: string; qty: number }>;
     };
 
@@ -56,6 +59,9 @@ export async function POST(request: Request) {
       0
     );
 
+    const storeLat = store.content.storeLat ?? -26.8167;
+    const storeLng = store.content.storeLng ?? -65.3167;
+
     const newOrder: Order = {
       id: "PED-" + Date.now().toString().slice(-6),
       createdAt: new Date().toISOString(),
@@ -67,6 +73,16 @@ export async function POST(request: Request) {
       items: orderItems,
       total,
       status: "pendiente",
+      driverToken: crypto.randomBytes(8).toString("hex"),
+      tracking: {
+        active: false,
+        lat: storeLat,
+        lng: storeLng,
+        destLat:
+          typeof body.destLat === "number" ? body.destLat : undefined,
+        destLng:
+          typeof body.destLng === "number" ? body.destLng : undefined,
+      },
     };
 
     store.orders.unshift(newOrder);

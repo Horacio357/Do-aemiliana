@@ -86,6 +86,8 @@ export interface SiteContent {
   footerLocationTitle: string;
   footerLocationText: string;
   whatsappNumber: string;
+  storeLat?: number;
+  storeLng?: number;
 }
 
 export interface OrderItem {
@@ -94,6 +96,23 @@ export interface OrderItem {
   qty: number;
   unit: string;
   unitPrice: number;
+}
+
+export interface OrderTracking {
+  active: boolean;
+  lat?: number;
+  lng?: number;
+  destLat?: number;
+  destLng?: number;
+  etaMinutes?: number;
+  updatedAt?: string;
+}
+
+export interface DriverMessage {
+  id: string;
+  text: string;
+  type: "info" | "problema";
+  createdAt: string;
 }
 
 export interface Order {
@@ -106,7 +125,10 @@ export interface Order {
   notes?: string;
   items: OrderItem[];
   total: number;
-  status: "pendiente" | "preparando" | "entregado";
+  status: "pendiente" | "preparando" | "en_camino" | "entregado";
+  driverToken?: string;
+  tracking?: OrderTracking;
+  driverMessages?: DriverMessage[];
 }
 
 export interface StoreData {

@@ -14,10 +14,14 @@ import {
   Type,
   Lock,
   Upload,
+  Radio,
+  AlertTriangle,
+  MapPin,
 } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { CategoryName, Order, Product, SiteContent } from "@/lib/types";
+import { FleetMap } from "./FleetMap";
 
 interface AdminDashboardProps {
   initialAuthenticated: boolean;
@@ -62,9 +66,9 @@ export function AdminDashboard({
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
-  const [activeTab, setActiveTab] = useState<"products" | "texts" | "orders">(
-    "products"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "products" | "texts" | "orders" | "live"
+  >("products");
 
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [priceDrafts, setPriceDrafts] = useState<Record<string, number>>(() =>
@@ -72,6 +76,24 @@ export function AdminDashboard({
   );
   const [content, setContent] = useState<SiteContent>(initialContent);
   const [orders, setOrders] = useState<Order[]>(initialOrders);
+
+  useEffect(() => {
+    if (!authenticated || (activeTab !== "live" && activeTab !== "orders")) {
+      return;
+    }
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch("/api/orders", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.orders)) setOrders(data.orders);
+        }
+      } catch {
+        // ignore transient polling errors
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [authenticated, activeTab]);
 
   const [bulkPercent, setBulkPercent] = useState<string>("5");
   const [bulkCategory, setBulkCategory] = useState<string>("Todos");
@@ -346,7 +368,7 @@ export function AdminDashboard({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="mx-auto flex max-w-7xl gap-2 px-5 md:px-10">
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-2 overflow-x-auto px-5 md:px-10">
           {[
             { id: "products", label: "Precios y Productos", icon: Package },
             { id: "texts", label: "Textos de la Web", icon: Type },
@@ -355,13 +377,28 @@ export function AdminDashboard({
               label: `Pedidos (${orders.length})`,
               icon: ShoppingBag,
             },
+            {
+              id: "live",
+              label: "En Vivo (GPS)",
+              icon: Radio,
+            },
           ].map((tab) => {
             const active = activeTab === tab.id;
+            const problemCount =
+              tab.id === "live"
+                ? orders.reduce(
+                    (acc, o) =>
+                      acc +
+                      (o.driverMessages?.filter((m) => m.type === "problema")
+                        .length || 0),
+                    0
+                  )
+                : 0;
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-medium transition sm:text-sm ${
+                className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-3 text-xs font-medium transition sm:text-sm ${
                   active
                     ? "border-[#D1B17C] text-[#D1B17C]"
                     : "border-transparent text-[#bdb5a8] hover:text-white"
@@ -369,6 +406,11 @@ export function AdminDashboard({
               >
                 <tab.icon className="h-4 w-4" />
                 {tab.label}
+                {problemCount > 0 && (
+                  <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {problemCount}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -951,20 +993,45 @@ export function AdminDashboard({
                             : `Envío a: ${order.address}`}
                         </p>
                       </div>
-                      <select
-                        value={order.status}
-                        onChange={(e) =>
-                          handleUpdateOrderStatus(
-                            order.id,
-                            e.target.value as Order["status"]
-                          )
-                        }
-                        className="border border-[#c9c0b2] bg-white px-3 py-1.5 text-xs font-medium"
-                      >
-                        <option value="pendiente">Pendiente</option>
-                        <option value="preparando">Preparando</option>
-                        <option value="entregado">Entregado</option>
-                      </select>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {order.deliveryMode === "envio" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const url = `${window.location.origin}/reparto/${order.id}?token=${order.driverToken || ""}`;
+                                navigator.clipboard?.writeText(url);
+                                notify("Link de cadete copiado al portapapeles");
+                              }}
+                              className="border border-[#171715] bg-[#171715] px-3 py-1.5 text-xs font-medium text-[#D1B17C] transition hover:bg-[#3c372e]"
+                            >
+                              Copiar link cadete
+                            </button>
+                            <Link
+                              href={`/pedido/${order.id}`}
+                              target="_blank"
+                              className="border border-[#c9c0b2] px-3 py-1.5 text-xs font-medium transition hover:border-[#171715]"
+                            >
+                              Ver mapa cliente
+                            </Link>
+                          </>
+                        )}
+                        <select
+                          value={order.status}
+                          onChange={(e) =>
+                            handleUpdateOrderStatus(
+                              order.id,
+                              e.target.value as Order["status"]
+                            )
+                          }
+                          className="border border-[#c9c0b2] bg-white px-3 py-1.5 text-xs font-medium"
+                        >
+                          <option value="pendiente">Pendiente</option>
+                          <option value="preparando">Preparando</option>
+                          <option value="en_camino">En camino</option>
+                          <option value="entregado">Entregado</option>
+                        </select>
+                      </div>
                     </div>
                     <div className="mt-4 space-y-1 text-sm">
                       {order.items.map((item) => (
@@ -992,6 +1059,187 @@ export function AdminDashboard({
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {activeTab === "live" && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 className="font-editorial text-3xl">
+                  Monitor de Envíos en Vivo
+                </h2>
+                <p className="text-sm text-[#686358]">
+                  Ubicación de cada cadete y alertas reportadas durante la
+                  entrega (actualización automática cada 5s).
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-2 border border-emerald-700/30 bg-emerald-900/10 px-3 py-1.5 text-xs font-medium text-emerald-800">
+                <Radio className="h-3.5 w-3.5 animate-pulse" />
+                En vivo
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
+              {/* Multi-order Fleet Map */}
+              <div className="space-y-2">
+                <FleetMap
+                  storeCoords={{
+                    lat: content.storeLat ?? -26.8167,
+                    lng: content.storeLng ?? -65.3167,
+                  }}
+                  orders={orders}
+                />
+                <div className="flex flex-wrap gap-4 text-xs text-[#686358]">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#15803d]" />{" "}
+                    GPS activo
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#8b704c]" />{" "}
+                    En espera
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#dc2626]" />{" "}
+                    Con problema reportado
+                  </span>
+                </div>
+              </div>
+
+              {/* Driver Messages & Problem Alerts Feed */}
+              <div className="border border-[#DDD5C8] bg-[#fffdfa] p-5">
+                <div className="mb-4 flex items-center gap-2 border-b border-[#DDD5C8] pb-3">
+                  <AlertTriangle className="h-4 w-4 text-[#8b704c]" />
+                  <h3 className="font-editorial text-2xl">
+                    Mensajes de Cadetes
+                  </h3>
+                </div>
+
+                {(() => {
+                  const allMessages = orders.flatMap((o) =>
+                    (o.driverMessages || []).map((m) => ({
+                      ...m,
+                      orderId: o.id,
+                      customerName: o.customerName,
+                      address: o.address,
+                    }))
+                  );
+                  allMessages.sort(
+                    (a, b) =>
+                      new Date(b.createdAt).getTime() -
+                      new Date(a.createdAt).getTime()
+                  );
+
+                  if (allMessages.length === 0) {
+                    return (
+                      <p className="py-8 text-center text-sm text-[#686358]">
+                        No hay novedades ni problemas reportados por los
+                        cadetes.
+                      </p>
+                    );
+                  }
+
+                  return (
+                    <div className="max-h-[340px] space-y-3 overflow-y-auto pr-1">
+                      {allMessages.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className={`border p-3.5 text-xs ${
+                            msg.type === "problema"
+                              ? "border-red-300 bg-red-50 text-red-950"
+                              : "border-[#DDD5C8] bg-[#F6F1E8] text-[#171715]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold">
+                              {msg.orderId} · {msg.customerName}
+                            </span>
+                            <span className="text-[10px] opacity-75">
+                              {new Date(msg.createdAt).toLocaleTimeString(
+                                "es-AR"
+                              )}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-sm font-medium">
+                            {msg.text}
+                          </p>
+                          {msg.address && (
+                            <p className="mt-1 text-[11px] opacity-75">
+                              {msg.address}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+
+            {/* Active Deliveries List */}
+            <div className="space-y-3">
+              <h3 className="font-editorial text-2xl">Envíos a domicilio</h3>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {orders
+                  .filter((o) => o.deliveryMode === "envio")
+                  .map((order) => (
+                    <div
+                      key={order.id}
+                      className="border border-[#DDD5C8] bg-[#fffdfa] p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <span className="text-xs font-semibold text-[#8b704c]">
+                            {order.id} · {order.status.replace("_", " ")}
+                          </span>
+                          <p className="font-editorial text-2xl">
+                            {order.customerName}
+                          </p>
+                          <p className="mt-0.5 flex items-center gap-1 text-xs text-[#686358]">
+                            <MapPin className="h-3.5 w-3.5" />
+                            {order.address || "Sin dirección"}
+                          </p>
+                        </div>
+                        {order.tracking?.etaMinutes ? (
+                          <span className="bg-[#171715] px-2.5 py-1 text-xs font-medium text-[#D1B17C]">
+                            ~{order.tracking.etaMinutes} min
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#DDD5C8] pt-3 text-xs">
+                        <span className="text-[#686358]">
+                          {order.tracking?.updatedAt
+                            ? `GPS: ${new Date(
+                                order.tracking.updatedAt
+                              ).toLocaleTimeString("es-AR")}`
+                            : "Sin señal GPS aún"}
+                        </span>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const url = `${window.location.origin}/reparto/${order.id}?token=${order.driverToken || ""}`;
+                              navigator.clipboard?.writeText(url);
+                              notify("Link de cadete copiado");
+                            }}
+                            className="bg-[#171715] px-2.5 py-1 text-[#D1B17C]"
+                          >
+                            Link cadete
+                          </button>
+                          <Link
+                            href={`/pedido/${order.id}`}
+                            target="_blank"
+                            className="border border-[#c9c0b2] px-2.5 py-1"
+                          >
+                            Mapa cliente
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
           </div>
         )}
       </main>
